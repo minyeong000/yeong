@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>호명초 3학년 9반 한해살이 추억 퀴즈</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    body {
+      margin: 0;
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+      background: linear-gradient(135deg, #fff8e7 0%, #e8f5ff 100%);
+      color: #2c3e50;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .container {
+      background: #ffffff;
+      width: 100%;
+      max-width: 960px;
+      border-radius: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+      padding: 32px 28px;
+      text-align: center;
+      position: relative;
+    }
+    .badge {
+      display: inline-block;
+      background: #ffe082;
+      color: #6d4c00;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 28px;
+      margin: 8px 0 14px;
+      color: #1f3a52;
+    }
+    h2 {
+      font-size: 22px;
+      margin: 8px 0 12px;
+      color: #1f3a52;
+    }
+    p.desc {
+      font-size: 16px;
+      color: #546e7a;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    /* 시작 화면 추억 사진 격자(그리드) */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 18px auto 26px;
+      max-width: 820px;
+    }
+    @media (max-width: 680px) {
+      .memory-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .memory-card {
+      background: #fffdf9;
+      border: 1px solid #ece3d2;
+      border-radius: 14px;
+      padding: 7px 7px 10px;
+      box-shadow: 0 6px 16px rgba(31, 58, 82, 0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .memory-card:nth-child(odd) {
+      transform: rotate(-1.2deg);
+    }
+    .memory-card:nth-child(even) {
+      transform: rotate(1.2deg);
+    }
+    .memory-card:hover {
+      transform: rotate(0deg) translateY(-4px) scale(1.02);
+      box-shadow: 0 10px 22px rgba(31, 58, 82, 0.14);
+    }
+    .memory-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+    .memory-caption {
+      margin-top: 7px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #6d5943;
+    }
+
+    .btn-primary {
+      background: #4a90e2;
+      color: white;
+      border: none;
+      padding: 14px 32px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+      box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+    }
+    .btn-primary:hover {
+      background: #357abd;
+      transform: translateY(-2px);
+    }
+
+    /* 선 잇기 영역 */
+    .match-wrapper {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 24px auto;
+      max-width: 560px;
+      padding: 10px 0;
+    }
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 2;
+      width: 170px;
+    }
+    .node-btn {
+      padding: 14px 16px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 14px;
+      border: 2px solid #d0e1f9;
+      background: #f8fbff;
+      color: #2c3e50;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .node-btn:hover:not(.matched) {
+      border-color: #4a90e2;
+      background: #ebf3ff;
+    }
+    .node-btn.selected {
+      border-color: #ff9800;
+      background: #fff3e0;
+      color: #e65100;
+      transform: scale(1.04);
+    }
+    .node-btn.matched {
+      border-color: #4caf50;
+      background: #e8f5e9;
+      color: #2e7d32;
+      cursor: default;
+    }
+    .node-btn.wrong {
+      border-color: #e53935;
+      background: #ffebee;
+      animation: shake 0.3s;
+    }
+    svg#line-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* 객관식 영역 */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      max-width: 520px;
+      margin: 24px auto;
+    }
+    .option-btn {
+      padding: 18px 16px;
+      font-size: 19px;
+      font-weight: bold;
+      border-radius: 16px;
+      border: 2px solid #dce7f5;
+      background: #f9fcff;
+      color: #2c3e50;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .option-btn:hover {
+      border-color: #4a90e2;
+      background: #eef6ff;
+    }
+    .option-btn.correct {
+      border-color: #4caf50;
+      background: #e8f5e9;
+      color: #1b5e20;
+    }
+    .option-btn.incorrect {
+      border-color: #e53935;
+      background: #ffebee;
+      color: #b71c1c;
+    }
+
+    /* 6x6 카드 메모리 게임 영역 */
+    .card-grid-6x6 {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      max-width: 780px;
+      margin: 16px auto;
+    }
+    @media (max-width: 680px) {
+      .card-grid-6x6 {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+    }
+    .flip-card {
+      height: 76px;
+      border-radius: 14px;
+      border: 2px solid #c5daf5;
+      background: linear-gradient(145deg, #5c9ce6, #4285d6);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      text-align: center;
+      line-height: 1.25;
+      word-break: keep-all;
+      transition: transform 0.15s, background 0.2s, border-color 0.2s;
+      box-shadow: 0 4px 10px rgba(66, 133, 214, 0.2);
+    }
+    .flip-card:hover:not(.revealed):not(.solved) {
+      transform: translateY(-2px);
+      background: linear-gradient(145deg, #4b8edc, #3677c7);
+    }
+    .flip-card.revealed {
+      background: #fffdf7;
+      border-color: #ff9800;
+      color: #2c3e50;
+      font-size: 15px;
+      box-shadow: 0 4px 10px rgba(255, 152, 0, 0.18);
+    }
+    .flip-card.solved {
+      background: #e8f5e9;
+      border-color: #4caf50;
+      color: #1b5e20;
+      font-size: 15px;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    /* 틀린 그림 찾기 영역 */
+    .spot-boards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 18px auto;
+    }
+    @media (max-width: 760px) {
+      .spot-boards {
+        grid-template-columns: 1fr;
+      }
+    }
+    .spot-card {
+      background: #f8fbff;
+      border: 2px solid #dce7f5;
+      border-radius: 16px;
+      padding: 10px;
+    }
+    .spot-label {
+      font-size: 14px;
+      font-weight: bold;
+      color: #455a64;
+      margin-bottom: 8px;
+    }
+    .spot-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: crosshair;
+      background: #eceff1;
+    }
+    .spot-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .found-ring {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border: 3px solid #ff3b30;
+      background: rgba(255, 59, 48, 0.18);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: popIn 0.25s ease-out;
+    }
+    .found-badge-num {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ff3b30;
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feedback {
+      min-height: 32px;
+      font-size: 17px;
+      font-weight: bold;
+      margin: 12px 0 18px;
+    }
+    .feedback.ok { color: #2e7d32; }
+    .feedback.err { color: #d32f2f; }
+
+    .hidden { display: none !important; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    @keyframes popIn {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 1. 시작 화면 -->
+    <div id="screen-start">
+      <div class="badge">2026학년도 한해살이 마무리</div>
+      <h1>호명초등학교 3학년 9반<br/>우리 반 추억 퀴즈 🎉</h1>
+      <p class="desc">
+        일 년 동안 함께 웃고 배우며 자란 3학년 9반 친구들!<br/>
+        소중한 한 해의 사진들을 둘러보고 신나는 추억 퀴즈에 도전해 보아요.
+      </p>
+
+      <div class="memory-grid">
+        <div class="memory-card">
+          <img src="start1.jpg" alt="한옥 마당 단체사진" />
+          <div class="memory-caption">🌿 한옥 마당에서의 추억</div>
+        </div>
+        <div class="memory-card">
+          <img src="start2.jpg" alt="운동장 단체사진" />
+          <div class="memory-caption">☀️ 푸른 운동장 한 줄 추억</div>
+        </div>
+        <div class="memory-card">
+          <img src="start3.jpg" alt="교실 단체사진" />
+          <div class="memory-caption">💜 보라티 맞춘 우리 반</div>
+        </div>
+        <div class="memory-card">
+          <img src="start4.jpg" alt="교실 점프 사진 1" />
+          <div class="memory-caption">🚀 하늘 높이 펄쩍!</div>
+        </div>
+        <div class="memory-card">
+          <img src="start5.jpg" alt="교실 점프 사진 2" />
+          <div class="memory-caption">✨ 웃음 가득 점프 타임</div>
+        </div>
+        <div class="memory-card">
+          <img src="start6.jpg" alt="교실 단체사진 2" />
+          <div class="memory-caption">📸 함께라서 행복했던 순간</div>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="startGame()">퀴즈 시작하기 ▶</button>
+    </div>
+
+    <!-- 2. 선 잇기 화면 -->
+    <div id="screen-match" class="hidden">
+      <div class="badge" id="match-badge">문제 1 · 라운드 1 / 5</div>
+      <h2>우리 반 친구들의 번호와 이름을 선으로 연결해요!</h2>
+      <p class="desc" style="margin-bottom: 8px;">왼쪽 번호를 먼저 누른 뒤, 오른쪽에서 알맞은 친구 이름을 눌러 주세요.</p>
+
+      <div class="match-wrapper" id="match-wrapper">
+        <svg id="line-canvas"></svg>
+        <div class="column" id="left-col"></div>
+        <div class="column" id="right-col"></div>
+      </div>
+
+      <div class="feedback" id="match-feedback"></div>
+      <button class="btn-primary hidden" id="btn-next-round" onclick="nextMatchRound()">다음 라운드로 ▶</button>
+    </div>
+
+    <!-- 3. 객관식 퀴즈 화면 -->
+    <div id="screen-quiz" class="hidden">
+      <div class="badge" id="quiz-badge">문제 2 / 5</div>
+      <h2 id="quiz-question">질문 내용</h2>
+      <div class="options-grid" id="quiz-options"></div>
+      <div class="feedback" id="quiz-feedback"></div>
+      <button class="btn-primary hidden" id="btn-next-quiz" onclick="nextQuiz()">다음으로 ▶</button>
+    </div>
+
+    <!-- 4. 카드 메모리 게임 화면 (6x6, 36장) -->
+    <div id="screen-memory" class="hidden">
+      <div class="badge" id="memory-badge">문제 4 / 5 · 맞춘 짝 0 / 18</div>
+      <h2>학교생활 단짝 카드 메모리 게임 (6×6) 🃏</h2>
+      <p class="desc" style="margin-bottom: 8px;">카드 두 장을 뒤집어 서로 어울리는 단짝(예: 국어 - 국어 활동)을 모두 찾아보세요!</p>
+
+      <div class="card-grid-6x6" id="memory-board"></div>
+
+      <div class="feedback" id="memory-feedback"></div>
+      <button class="btn-primary hidden" id="btn-next-memory" onclick="nextFromMemory()">마지막 미션(틀린 그림 찾기)으로 ▶</button>
+    </div>
+
+    <!-- 5. 틀린 그림 찾기 화면 -->
+    <div id="screen-spot" class="hidden">
+      <div class="badge" id="spot-badge">문제 5 / 5 · 찾은 곳 0 / 5</div>
+      <h2>우리 반 단체사진에서 다른 곳 5군데를 찾아보세요! 🔍</h2>
+      <p class="desc" style="margin-bottom: 8px;">오른쪽(또는 왼쪽) 사진에서 달라진 부분을 직접 눌러 보세요.</p>
+
+      <div class="spot-boards">
+        <div class="spot-card">
+          <div class="spot-label">원본 그림</div>
+          <div class="spot-stage" id="stage-orig" onclick="handleSpotClick(event)">
+            <img src="original.png" alt="원본 단체사진" />
+          </div>
+        </div>
+        <div class="spot-card">
+          <div class="spot-label">달라진 그림 (여기를 눌러 찾아보세요!)</div>
+          <div class="spot-stage" id="stage-diff" onclick="handleSpotClick(event)">
+            <img src="diff.png" alt="달라진 단체사진" />
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback" id="spot-feedback"></div>
+      <button class="btn-primary hidden" id="btn-finish-spot" onclick="finishSpotGame()">결과 화면 보기 🎉</button>
+    </div>
+
+    <!-- 6. 결과 화면 -->
+    <div id="screen-end" class="hidden">
+      <div class="badge">미션 완료!</div>
+      <h1>3학년 9반 모든 미션 성공! 🎊</h1>
+      <p class="desc">
+        22명의 소중한 친구들과 함께한 2026년 3학년 9반!<br/>
+        올 한 해 정말 멋지게 자라줘서 고마워요. 💖
+      </p>
+      <button class="btn-primary" onclick="location.reload()">처음부터 다시 하기 ↺</button>
+    </div>
+  </div>
+
+  <script>
+    const students = [
+      { num: 1, name: "김라희" }, { num: 2, name: "김수현" }, { num: 3, name: "김예빈" },
+      { num: 4, name: "김태서" }, { num: 5, name: "박서준" }, { num: 6, name: "박시온" },
+      { num: 7, name: "서혜온" }, { num: 8, name: "성유준" }, { num: 9, name: "송근우" },
+      { num: 10, name: "신미소" }, { num: 11, name: "신우재" }, { num: 12, name: "심가은" },
+      { num: 13, name: "이승아" }, { num: 14, name: "위지수" }, { num: 15, name: "윤민규" },
+      { num: 16, name: "장동훈" }, { num: 17, name: "장예준" }, { num: 18, name: "정아인" },
+      { num: 19, name: "최윤후" }, { num: 20, name: "허원우" }, { num: 21, name: "홍하연" },
+      { num: 22, name: "황별" }
+    ];
+
+    const rounds = [
+      students.slice(0, 5),
+      students.slice(5, 10),
+      students.slice(10, 14),
+      students.slice(14, 18),
+      students.slice(18, 22)
+    ];
+
+    const quizzes = [
+      {
+        badge: "문제 2 / 5",
+        question: "우리는 예천 청소년 수련관으로 생존 수영을 몇 월에 다녀왔을까요?",
+        options: ["4월", "5월", "6월", "9월"],
+        answer: "5월",
+        comment: "정답입니다! 5월에 모두 안전하고 씩씩하게 생존수영을 배웠지요! 🏊‍♂️"
+      },
+      {
+        badge: "문제 3 / 5",
+        question: "담임 선생님의 생일은 언제일까요?",
+        options: ["5월 30일", "6월 15일", "6월 30일", "7월 30일"],
+        answer: "6월 30일",
+        comment: "딩동댕! 6월 30일, 선생님의 생일까지 기억해 주다니 감동이에요! 🎂"
+      }
+    ];
+
+    // 18쌍(총 36장) 학교생활 단짝 카드 데이터
+    const memoryPairsData = [
+      { id: 1, a: "국어", b: "국어 활동" },
+      { id: 2, a: "수학", b: "수학 익힘" },
+      { id: 3, a: "과학", b: "실험관찰" },
+      { id: 4, a: "영어", b: "영어노트" },
+      { id: 5, a: "음악", b: "리코더" },
+      { id: 6, a: "사회", b: "예천" },
+      { id: 7, a: "도서관", b: "대출증" },
+      { id: 8, a: "급식실", b: "식단표" },
+      { id: 9, a: "미술", b: "수채화" },
+      { id: 10, a: "체육", b: "줄넘기" },
+      { id: 11, a: "도덕", b: "바른 마음" },
+      { id: 12, a: "보건실", b: "반창고" },
+      { id: 13, a: "알림장", b: "가정통신문" },
+      { id: 14, a: "필통", b: "연필·지우개" },
+      { id: 15, a: "실내화", b: "신발주머니" },
+      { id: 16, a: "생존수영", b: "수영모·수경" },
+      { id: 17, a: "호명초", b: "3학년 9반" },
+      { id: 18, a: "담임선생님", b: "이민영" }
+    ];
+
+    const diffSpots = [
+      {
+        id: 1,
+        x: 52.5,
+        y: 77.5,
+        r: 7.5,
+        hint: "1번 정답! 앞줄 가운데 앉은 친구의 티셔츠 색깔이 검은색에서 노란색으로 바뀌었어요! 👕"
+      },
+      {
+        id: 2,
+        x: 27.3,
+        y: 71.5,
+        r: 7.0,
+        hint: "2번 정답! 앞줄 왼쪽에서 세 번째 친구가 안고 있던 판다 인형이 갈색 곰돌이로 바뀌었어요! 🧸"
+      },
+      {
+        id: 3,
+        x: 2.3,
+        y: 67.5,
+        r: 7.0,
+        hint: "3번 정답! 왼쪽 바닥 쓰레기통 색깔이 초록색에서 빨간색으로 달라졌어요! 🗑️"
+      },
+      {
+        id: 4,
+        x: 66.2,
+        y: 42.3,
+        r: 6.5,
+        hint: "4번 정답! 뒷줄 오른쪽에서 세 번째 친구의 흰색 모자가 없어졌어요! 🧢"
+      },
+      {
+        id: 5,
+        x: 34.6,
+        y: 38.2,
+        r: 6.5,
+        hint: "5번 정답! 왼쪽 게시판 맨 아랫줄 오른쪽 끝 액자 테두리 색이 달라졌어요! 🖼️"
+      }
+    ];
+
+    let currentRoundIdx = 0;
+    let selectedLeft = null;
+    let matchedPairs = [];
+    let currentQuizIdx = 0;
+
+    let flippedCards = [];
+    let lockBoard = false;
+    let solvedPairsCount = 0;
+
+    let foundSpotIds = new Set();
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startGame() {
+      document.getElementById("screen-start").classList.add("hidden");
+      document.getElementById("screen-match").classList.remove("hidden");
+      loadMatchRound(0);
+    }
+
+    function loadMatchRound(idx) {
+      currentRoundIdx = idx;
+      selectedLeft = null;
+      matchedPairs = [];
+
+      const group = rounds[idx];
+      document.getElementById("match-badge").textContent = `문제 1 · 라운드 ${idx + 1} / ${rounds.length}`;
+      document.getElementById("match-feedback").textContent = "";
+      document.getElementById("match-feedback").className = "feedback";
+      document.getElementById("btn-next-round").classList.add("hidden");
+      document.getElementById("btn-next-round").textContent =
+        idx === rounds.length - 1 ? "다음 문제(2번)로 ▶" : "다음 라운드로 ▶";
+
+      const leftCol = document.getElementById("left-col");
+      const rightCol = document.getElementById("right-col");
+      leftCol.innerHTML = "";
+      rightCol.innerHTML = "";
+
+      shuffle(group).forEach(student => {
+        const btn = document.createElement("button");
+        btn.className = "node-btn";
+        btn.textContent = `${student.num}번`;
+        btn.onclick = () => selectLeft(btn, student.num);
+        leftCol.appendChild(btn);
+      });
+
+      shuffle(group).forEach(student => {
+        const btn = document.createElement("button");
+        btn.className = "node-btn";
+        btn.textContent = student.name;
+        btn.onclick = () => selectRight(btn, student.num);
+        rightCol.appendChild(btn);
+      });
+
+      drawLines();
+    }
+
+    function selectLeft(btn, num) {
+      if (btn.classList.contains("matched")) return;
+      document.querySelectorAll("#left-col .node-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedLeft = { btn, num };
+    }
+
+    function selectRight(btn, num) {
+      if (btn.classList.contains("matched")) return;
+      const fb = document.getElementById("match-feedback");
+
+      if (!selectedLeft) {
+        fb.textContent = "먼저 왼쪽에서 번호를 선택해 주세요!";
+        fb.className = "feedback err";
+        return;
+      }
+
+      if (selectedLeft.num === num) {
+        selectedLeft.btn.classList.remove("selected");
+        selectedLeft.btn.classList.add("matched");
+        btn.classList.add("matched");
+
+        matchedPairs.push({ leftBtn: selectedLeft.btn, rightBtn: btn });
+        selectedLeft = null;
+        drawLines();
+
+        fb.textContent = "맞았어요! 잘 연결했습니다. ✨";
+        fb.className = "feedback ok";
+
+        if (matchedPairs.length === rounds[currentRoundIdx].length) {
+          fb.textContent = `라운드 ${currentRoundIdx + 1} 모두 연결 성공! 🎉`;
+          document.getElementById("btn-next-round").classList.remove("hidden");
+        }
+      } else {
+        btn.classList.add("wrong");
+        fb.textContent = "다시 한 번 생각해 볼까요? 다른 친구 이름이에요!";
+        fb.className = "feedback err";
+        setTimeout(() => btn.classList.remove("wrong"), 350);
+      }
+    }
+
+    function drawLines() {
+      const svg = document.getElementById("line-canvas");
+      const wrapper = document.getElementById("match-wrapper");
+      if (!svg || !wrapper) return;
+      const wrapRect = wrapper.getBoundingClientRect();
+      svg.innerHTML = "";
+
+      matchedPairs.forEach(pair => {
+        const lRect = pair.leftBtn.getBoundingClientRect();
+        const rRect = pair.rightBtn.getBoundingClientRect();
+
+        const x1 = lRect.right - wrapRect.left;
+        const y1 = lRect.top + lRect.height / 2 - wrapRect.top;
+        const x2 = rRect.left - wrapRect.left;
+        const y2 = rRect.top + rRect.height / 2 - wrapRect.top;
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", x1);
+        line.setAttribute("y1", y1);
+        line.setAttribute("x2", x2);
+        line.setAttribute("y2", y2);
+        line.setAttribute("stroke", "#4caf50");
+        line.setAttribute("stroke-width", "4");
+        line.setAttribute("stroke-linecap", "round");
+        svg.appendChild(line);
+      });
+    }
+
+    window.addEventListener("resize", drawLines);
+
+    function nextMatchRound() {
+      if (currentRoundIdx + 1 < rounds.length) {
+        loadMatchRound(currentRoundIdx + 1);
+      } else {
+        document.getElementById("screen-match").classList.add("hidden");
+        document.getElementById("screen-quiz").classList.remove("hidden");
+        loadQuiz(0);
+      }
+    }
+
+    function loadQuiz(idx) {
+      currentQuizIdx = idx;
+      const q = quizzes[idx];
+      document.getElementById("quiz-badge").textContent = q.badge;
+      document.getElementById("quiz-question").textContent = q.question;
+
+      const fb = document.getElementById("quiz-feedback");
+      fb.textContent = "";
+      fb.className = "feedback";
+
+      const nextBtn = document.getElementById("btn-next-quiz");
+      nextBtn.classList.add("hidden");
+      nextBtn.textContent =
+        idx === quizzes.length - 1 ? "다음 미션(카드 메모리 게임)으로 ▶" : "다음 문제로 ▶";
+
+      const optGrid = document.getElementById("quiz-options");
+      optGrid.innerHTML = "";
+
+      q.options.forEach(optText => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = optText;
+        btn.onclick = () => checkQuizAnswer(btn, optText, q);
+        optGrid.appendChild(btn);
+      });
+    }
+
+    function checkQuizAnswer(btn, chosen, q) {
+      const fb = document.getElementById("quiz-feedback");
+      if (chosen === q.answer) {
+        document.querySelectorAll(".option-btn").forEach(b => (b.disabled = true));
+        btn.classList.add("correct");
+        fb.textContent = q.comment;
+        fb.className = "feedback ok";
+        document.getElementById("btn-next-quiz").classList.remove("hidden");
+      } else {
+        btn.classList.add("incorrect");
+        fb.textContent = "아쉬워요! 다시 한 번 골라볼까요?";
+        fb.className = "feedback err";
+        setTimeout(() => btn.classList.remove("incorrect"), 500);
+      }
+    }
+
+    function nextQuiz() {
+      if (currentQuizIdx + 1 < quizzes.length) {
+        loadQuiz(currentQuizIdx + 1);
+      } else {
+        document.getElementById("screen-quiz").classList.add("hidden");
+        document.getElementById("screen-memory").classList.remove("hidden");
+        initMemoryGame();
+      }
+    }
+
+    function initMemoryGame() {
+      flippedCards = [];
+      lockBoard = false;
+      solvedPairsCount = 0;
+
+      document.getElementById("memory-badge").textContent = `문제 4 / 5 · 맞춘 짝 0 / ${memoryPairsData.length}`;
+      const fb = document.getElementById("memory-feedback");
+      fb.textContent = "";
+      fb.className = "feedback";
+      document.getElementById("btn-next-memory").classList.add("hidden");
+
+      const deck = [];
+      memoryPairsData.forEach(pair => {
+        deck.push({ pairId: pair.id, label: pair.a });
+        deck.push({ pairId: pair.id, label: pair.b });
+      });
+
+      const shuffledDeck = shuffle(deck);
+      const board = document.getElementById("memory-board");
+      board.innerHTML = "";
+
+      shuffledDeck.forEach((cardData, index) => {
+        const cardBtn = document.createElement("button");
+        cardBtn.type = "button";
+        cardBtn.className = "flip-card";
+        cardBtn.textContent = index + 1;
+        cardBtn.dataset.pairId = cardData.pairId;
+        cardBtn.dataset.label = cardData.label;
+        cardBtn.dataset.index = index + 1;
+        cardBtn.onclick = () => handleFlipCard(cardBtn);
+        board.appendChild(cardBtn);
+      });
+    }
+
+    function handleFlipCard(cardBtn) {
+      if (lockBoard) return;
+      if (cardBtn.classList.contains("revealed") || cardBtn.classList.contains("solved")) return;
+
+      cardBtn.classList.add("revealed");
+      cardBtn.textContent = cardBtn.dataset.label;
+      flippedCards.push(cardBtn);
+
+      if (flippedCards.length < 2) return;
+
+      const [first, second] = flippedCards;
+      const fb = document.getElementById("memory-feedback");
+
+      if (first.dataset.pairId === second.dataset.pairId) {
+        first.classList.remove("revealed");
+        second.classList.remove("revealed");
+        first.classList.add("solved");
+        second.classList.add("solved");
+        flippedCards = [];
+        solvedPairsCount++;
+
+        document.getElementById("memory-badge").textContent =
+          `문제 4 / 5 · 맞춘 짝 ${solvedPairsCount} / ${memoryPairsData.length}`;
+        fb.textContent = `짝꿍 발견! [${first.dataset.label} ↔ ${second.dataset.label}] ✨`;
+        fb.className = "feedback ok";
+
+        if (solvedPairsCount === memoryPairsData.length) {
+          fb.textContent = "대단해요! 36장 18쌍을 모두 기억해 냈어요! 🎉";
+          document.getElementById("btn-next-memory").classList.remove("hidden");
+        }
+      } else {
+        lockBoard = true;
+        fb.textContent = "아쉽지만 짝이 아니에요! 위치를 잘 기억해 두세요 👀";
+        fb.className = "feedback err";
+
+        setTimeout(() => {
+          first.classList.remove("revealed");
+          second.classList.remove("revealed");
+          first.textContent = first.dataset.index;
+          second.textContent = second.dataset.index;
+          flippedCards = [];
+          lockBoard = false;
+        }, 950);
+      }
+    }
+
+    function nextFromMemory() {
+      document.getElementById("screen-memory").classList.add("hidden");
+      document.getElementById("screen-spot").classList.remove("hidden");
+    }
+
+    function handleSpotClick(event) {
+      const stage = event.currentTarget;
+      const rect = stage.getBoundingClientRect();
+      const clickX = ((event.clientX - rect.left) / rect.width) * 100;
+      const clickY = ((event.clientY - rect.top) / rect.height) * 100;
+      const fb = document.getElementById("spot-feedback");
+
+      const hit = diffSpots.find(spot => {
+        if (foundSpotIds.has(spot.id)) return false;
+        const dx = clickX - spot.x;
+        const dy = clickY - spot.y;
+        return Math.sqrt(dx * dx + dy * dy) <= spot.r;
+      });
+
+      if (hit) {
+        foundSpotIds.add(hit.id);
+        renderSpotRing(hit);
+        updateSpotProgress(hit.hint, "feedback ok");
+      } else {
+        fb.textContent = "여기는 두 그림이 같아요! 다른 부분을 잘 살펴보세요.";
+        fb.className = "feedback err";
+      }
+    }
+
+    function renderSpotRing(spot) {
+      ["stage-orig", "stage-diff"].forEach(stageId => {
+        const stage = document.getElementById(stageId);
+        const ring = document.createElement("div");
+        ring.className = "found-ring";
+        ring.style.left = `${spot.x}%`;
+        ring.style.top = `${spot.y}%`;
+        const size = `${spot.r * 2.2}%`;
+        ring.style.width = size;
+        ring.style.height = size;
+
+        const badgeNum = document.createElement("div");
+        badgeNum.className = "found-badge-num";
+        badgeNum.textContent = spot.id;
+        ring.appendChild(badgeNum);
+
+        stage.appendChild(ring);
+      });
+    }
+
+    function updateSpotProgress(message, className) {
+      const count = foundSpotIds.size;
+      const total = diffSpots.length;
+      document.getElementById("spot-badge").textContent = `문제 5 / 5 · 찾은 곳 ${count} / ${total}`;
+      const fb = document.getElementById("spot-feedback");
+      fb.textContent = message;
+      fb.className = className;
+
+      if (count === total) {
+        fb.textContent = "와! 달라진 5곳을 모두 찾아냈어요! 정말 대단해요! 👏";
+        fb.className = "feedback ok";
+        document.getElementById("btn-finish-spot").classList.remove("hidden");
+      }
+    }
+
+    function finishSpotGame() {
+      document.getElementById("screen-spot").classList.add("hidden");
+      document.getElementById("screen-end").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
